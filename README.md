@@ -2,11 +2,23 @@
 
 comicsTools is two programs for cartoonists who print a penciled page, ink it by hand, and scan it back: [comic-cropper](comic-cropper/README.md) frames the panels in the browser, and [pencil_cleaner](pencil_cleaner/README.md) lightens the pencil scan for that print or strips the leftover gray out of the inked scan.
 
-No generative AI. This tool doesn't draw, ink, letter, or generate anything. It handles the tedious parts — scanning cleanup, cropping panels, organizing and rearranging them — so you can spend your time on the actual art. It is not meant to replace cartoonists, or any part of making comics.
+No generative AI. This tool doesn't draw, ink, letter, or generate anything. It handles the tedious parts (scanning cleanup, cropping panels, organizing and rearranging them) so you can spend your time on the actual art. It is not meant to replace cartoonists, or any part of making comics.
 
 The image work is thresholds, morphology, and deskew. Tesseract, if you install it, only reads lettering that is already on the scan. It does not write any.
 
 This project was built with AI coding assistance. Justin reviews it and maintains it.
+
+## Contents
+
+- [Download the app](#download-the-app)
+- [Quick start](#quick-start)
+  - [comic-cropper](#comic-cropper)
+  - [pencil_cleaner](#pencil_cleaner)
+- [Example](#example)
+- [Tests](#tests)
+- [Changelog](CHANGELOG.md)
+- [License](#license)
+- Program READMEs: [comic-cropper](comic-cropper/README.md) and [pencil_cleaner](pencil_cleaner/README.md)
 
 ## Download the app
 
@@ -72,7 +84,7 @@ Shorter task notes, shortcuts, and flags are in those two READMEs.
 
 ## Quick start
 
-Python 3.8 or newer for the cleaner. [CI](.github/workflows/ci.yml) runs the unit tests on Ubuntu, Windows, and macOS, on Python 3.11 and 3.12.
+Python 3.11 or newer for the cleaner. [CI](.github/workflows/ci.yml) runs the unit tests on Ubuntu, Windows, and macOS, on Python 3.11 and 3.12.
 
 ### comic-cropper
 
@@ -197,7 +209,15 @@ On a machine with the `tui` extra installed and no CUDA device, `python -m penci
 
 ## Tests
 
-`python -m unittest discover tests` runs the three checks in `tests/test_pencil_cleaner.py`: `load_gray` on a flat mid-gray PNG, `flatten_lighting` on a horizontal gradient, and `estimate_skew_angle` on a blank white field. The suite does not run potrace, CUDA, the cropper, printer scoring, or panel cutting.
+`python -m unittest discover tests` runs the unit tests in `tests/`. CI also runs `tests/test_studio_window.py` offscreen in a separate job that installs the `gui` extra (`PySide6-Essentials` and `PyMuPDF`), and runs the cropper helper tests with Node.
+
+The comic-cropper browser page has tests for its pure geometry and export helpers (`comic-cropper/crop-utils.js`):
+
+```bash
+node comic-cropper/tests/crop-utils.test.js
+```
+
+The Python suite does not run potrace, CUDA, or the browser page itself. The BLUE175 check in `tests/test_panel_score.py` is skipped unless `COMICSTOOLS_BLUE175` points at the reference scans.
 
 ## License
 

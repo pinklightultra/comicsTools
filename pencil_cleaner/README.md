@@ -6,29 +6,29 @@ Tools for hand-drawn comics that go **pencil → print → ink → scan**,
 plus printer-test scoring, deskew/flatten, panel cutting, optional
 corner-mark cleanup, and a **Gradio web app** (local or Hugging Face Spaces).
 
-1. **`prep_pencils_for_printing`** — you scanned your *pencils only*.
+1. **`prep_pencils_for_printing`**: you scanned your *pencils only*.
    This lightens them to a faint, even grey so a mono laser printer
-   can print them back out on real paper as a "ghost" to ink over —
+   can print them back out on real paper as a "ghost" to ink over,
    faint enough that a later scan of the *inked* page won't pick the
    pencil back up.
 
-2. **`remove_pencils`** — you scanned the *inked* page and there's
+2. **`remove_pencils`**: you scanned the *inked* page and there's
    still pencil ghosting, eraser smudges, or scanner-lid shadow in
    the scan. This strips everything that isn't ink, leaving clean
    black linework on a pure white page.
 
-3. **`mark_cleanup`** (optional) — for pages printed with four corner
+3. **`mark_cleanup`** (optional): for pages printed with four corner
    registration marks: straighten the scan via the marks, then strip
    the light-grey laser print while keeping your ink.
 
-4. **`score_printer_test`** — print a grey-swatch test sheet, draw a
+4. **`score_printer_test`**: print a grey-swatch test sheet, draw a
    pen line across it, scan, and score which opacities still ghost
    after cleanup. Recommends a safer prep opacity preset.
 
-5. **`deskew_flatten`** — straighten a skewed scan and/or even out
+5. **`deskew_flatten`**: straighten a skewed scan and/or even out
    lighting. Does **not** strip pencil or ink.
 
-6. **`cut_panels`** — find comic panel gutters and export each panel
+6. **`cut_panels`**: find comic panel gutters and export each panel
    as a separate PNG (plus an annotated overview).
 
 Prep and clean work on a single image or a whole multi-page PDF.
@@ -99,12 +99,12 @@ python -m pencil_cleaner gpu-info
 
 Six tabs:
 
-1. **Prep pencils for printing** — upload image/PDF, opacity light/medium/dark/custom, download result, before/after preview
-2. **Clean inked scans** — method levels | morphological | vector, advanced sliders, optional SVG for vector + single image, before/after preview
-3. **Corner-mark cleanup** — for printed registration-mark pages
-4. **Printer test scorer** — score grey-swatch test sheets → opacity recommendation
-5. **Deskew & flatten** — straighten / even lighting only
-6. **Panel cutter** — export each comic panel as PNG + overview
+1. **Prep pencils for printing**: upload image/PDF, opacity light/medium/dark/custom, download result, before/after preview
+2. **Clean inked scans**: method levels | morphological | vector, advanced sliders, optional SVG for vector + single image, before/after preview
+3. **Corner-mark cleanup**: for printed registration-mark pages
+4. **Printer test scorer**: score grey-swatch test sheets → opacity recommendation
+5. **Deskew & flatten**: straighten / even lighting only
+6. **Panel cutter**: export each comic panel as PNG + overview
 
 ### Run locally
 
@@ -128,14 +128,14 @@ Then open **http://127.0.0.1:7860** (Gradio default). The app binds
 
 1. Create a new Space with **Gradio** SDK (Python).
 2. Point it at this project (upload the folder, or connect a Git repo whose
-   root is this project — it must contain root `app.py` and `requirements.txt`).
+   root is this project; it must contain root `app.py` and `requirements.txt`).
 3. Spaces will `pip install -r requirements.txt` and load `demo` from `app.py`.
 4. No secrets are required; do not hardcode tokens in the Space.
 
 Root files Spaces expects:
 
-- `app.py` — builds `demo = build_demo()` (Spaces launches it)
-- `requirements.txt` — runtime deps including `gradio`
+- `app.py`: builds `demo = build_demo()` (Spaces launches it)
+- `requirements.txt`: runtime deps including `gradio`
 
 ## Cleanup methods
 
@@ -147,7 +147,7 @@ mask or build your own pipeline.
 |---|---|---|---|
 | `"levels"` | Flat brightness/contrast remap: below a black point → solid ink, above a white point → paper, linear ramp between. Fast, no morphology. | `levels_clean` | numpy only |
 | `"morphological"` (the **inker**) | Separates ink from ghost by stroke *thickness*, not just brightness. Real ink is bold enough to survive being eroded and rebuilt; thin pencil ghosts and grain don't survive and disappear outright. | `build_ink_mask`, `darken_ink`, `morphological_clean` | opencv-python |
-| `"vector"` (the **vectorizer**, default) | Traces the morphological mask to true vector shapes with `potrace`, then rasterizes that back and uses it as the mask — a smooth mathematical edge instead of a pixel threshold, plus an editable `.svg` of just the linework. | `trace_mask_to_svg`, `rasterize_svg_mask`, `vectorize_mask`, `vector_clean` | `potrace` binary + `cairosvg` |
+| `"vector"` (the **vectorizer**, default) | Traces the morphological mask to true vector shapes with `potrace`, then rasterizes that back and uses it as the mask (a smooth mathematical edge instead of a pixel threshold), plus an editable `.svg` of just the linework. | `trace_mask_to_svg`, `rasterize_svg_mask`, `vectorize_mask`, `vector_clean` | `potrace` binary + `cairosvg` |
 | `"gpu"` | Same thickness idea on CUDA when PyTorch can see a device. Without CUDA, the CPU morphological mask. `toner_filter` does not change the mask. The Gradio radio does not list this method. | `gpu_clean` | `torch` and a CUDA device for the GPU path |
 
 Start with `"levels"` when the pencil is clearly lighter than ink.
@@ -221,12 +221,12 @@ float 0–1. Start with `"light"`. Use **printer-test** to pick a safer
 value for your printer/scanner combo.
 
 `remove_pencils(...)` / `clean_pdf(...)`
-- `method` — `"levels"` | `"morphological"` | `"vector"` (default).
-- `black` / `white` — remap thresholds. Defaults: 175/208 for `"levels"`,
+- `method`: `"levels"` | `"morphological"` | `"vector"` (default).
+- `black` / `white`: remap thresholds. Defaults: 175/208 for `"levels"`,
   40/170 for `"morphological"`/`"vector"`.
-- `dark_thresh` (default 60) — morphological/vector only.
-- `min_stroke_px` (default 5, ~300 dpi) — morphological/vector only.
-- `gamma` (default 1.6) — morphological/vector only.
+- `dark_thresh` (default 60): morphological/vector only.
+- `min_stroke_px` (default 5, ~300 dpi): morphological/vector only.
+- `gamma` (default 1.6): morphological/vector only.
 
 `score_printer_test(...)`
 - `n_swatches` (default 7), `levels` (opacity labels per column),

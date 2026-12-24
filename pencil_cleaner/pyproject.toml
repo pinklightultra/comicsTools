@@ -7,7 +7,7 @@ name = "pencil-cleaner"
 version = "0.6.1"
 description = "Prep comic pencil scans for printing, strip pencil ghosts from inked scans, score printer tests, deskew, and cut panels."
 readme = "README.md"
-requires-python = ">=3.8"
+requires-python = ">=3.11"
 dependencies = [
     "numpy",
     "opencv-python-headless",

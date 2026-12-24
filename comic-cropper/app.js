@@ -5,6 +5,21 @@
 (function () {
   "use strict";
 
+  const CropUtils = window.CropUtils;
+  if (!CropUtils) throw new Error("crop-utils.js must load before app.js");
+  const {
+    clamp,
+    snapVal,
+    normalizeRect,
+    expandBleed,
+    constrainCrop,
+    transformCropCw90,
+    transformCropCcw90,
+    clampBleed,
+    exportDimensions,
+    sanitizeFilename,
+  } = CropUtils;
+
   const HANDLE_SIZE = 8;
   const MIN_CROP = 8;
   const SNAP_GRID = 8;
@@ -266,15 +281,6 @@
     return page.crops.find((c) => c.id === state.selectedCropId) || null;
   }
 
-  function clamp(n, a, b) {
-    return Math.max(a, Math.min(b, n));
-  }
-
-  function snapVal(v, enabled) {
-    if (!enabled) return v;
-    return Math.round(v / SNAP_GRID) * SNAP_GRID;
-  }
-
   function downloadBlob(blob, filename) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -284,13 +290,6 @@
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 2000);
-  }
-
-  function sanitizeFilename(name) {
-    return String(name || "panel")
-      .replace(/[<>:"/\\|?*\x00-\x1f]/g, "_")
-      .replace(/\s+/g, "_")
-      .slice(0, 120);
   }
 
   // —— Coordinate transforms (image pixels ↔ screen) ——
@@ -624,12 +623,6 @@
     return null;
   }
 
-  function normalizeRect(x0, y0, x1, y1) {
-    const x = Math.min(x0, x1);
-    const y = Math.min(y0, y1);
-    return { x, y, w: Math.abs(x1 - x0), h: Math.abs(y1 - y0) };
-  }
-
   // —— Preview ——
   function renderPreview() {
     const crop = selectedCrop();
@@ -665,15 +658,6 @@
       previewCtx.strokeRect(ix + 0.5, iy + 0.5, Math.max(1, iw - 1), Math.max(1, ih - 1));
       previewCtx.setLineDash([]);
     }
-  }
-
-  function expandBleed(x, y, w, h, bleed, pageW, pageH) {
-    const b = Math.max(0, Number(bleed) || 0);
-    const nx = Math.max(0, x - b);
-    const ny = Math.max(0, y - b);
-    const x2 = Math.min(pageW, x + w + b);
-    const y2 = Math.min(pageH, y + h + b);
-    return { x: nx, y: ny, w: Math.max(1, x2 - nx), h: Math.max(1, y2 - ny) };
   }
 
   // —— UI lists ——
@@ -945,15 +929,6 @@
     crop.name = trimmed;
     markDirty();
     render();
-  }
-
-  function constrainCrop(page, crop) {
-    crop.w = Math.max(MIN_CROP, crop.w);
-    crop.h = Math.max(MIN_CROP, crop.h);
-    crop.x = clamp(crop.x, 0, page.width - crop.w);
-    crop.y = clamp(crop.y, 0, page.height - crop.h);
-    crop.w = Math.min(crop.w, page.width - crop.x);
-    crop.h = Math.min(crop.h, page.height - crop.y);
   }
 
   // —— Pointer interactions ——
@@ -1257,30 +1232,6 @@
     setStatus("Straighten reset");
   }
 
-  /** Transform axis-aligned crop for 90° CW page rotation (oldW×oldH → oldH×oldW). */
-  function transformCropCw90(crop, oldW, oldH) {
-    return {
-      id: crop.id,
-      name: crop.name,
-      x: oldH - crop.y - crop.h,
-      y: crop.x,
-      w: crop.h,
-      h: crop.w,
-    };
-  }
-
-  /** Transform axis-aligned crop for 90° CCW. */
-  function transformCropCcw90(crop, oldW, oldH) {
-    return {
-      id: crop.id,
-      name: crop.name,
-      x: crop.y,
-      y: oldW - crop.x - crop.w,
-      w: crop.h,
-      h: crop.w,
-    };
-  }
-
   async function bakePageBitmap(page, drawFn) {
     const canvas = document.createElement("canvas");
     drawFn(canvas);
@@ -1403,7 +1354,7 @@
   }
 
   function getBleed() {
-    return clamp(Number(state.bleed) || 0, 0, 64);
+    return clampBleed(state.bleed);
   }
 
   async function rasterizeCrop(page, crop, scale, opts) {
@@ -1412,8 +1363,9 @@
     const src = useBleed
       ? expandBleed(crop.x, crop.y, crop.w, crop.h, getBleed(), page.width, page.height)
       : { x: crop.x, y: crop.y, w: crop.w, h: crop.h };
-    const w = Math.max(1, Math.round(src.w * scale));
-    const h = Math.max(1, Math.round(src.h * scale));
+    const dims = exportDimensions(src.w, src.h, scale);
+    const w = dims.width;
+    const h = dims.height;
     const canvas = document.createElement("canvas");
     canvas.width = w;
     canvas.height = h;
@@ -2206,7 +2158,7 @@
       el.exportBleed.value = String(state.bleed);
       if (el.bleedReadout) el.bleedReadout.textContent = state.bleed + " px";
       el.exportBleed.addEventListener("input", () => {
-        state.bleed = clamp(Number(el.exportBleed.value) || 0, 0, 64);
+        state.bleed = clampBleed(el.exportBleed.value);
         if (el.bleedReadout) el.bleedReadout.textContent = state.bleed + " px";
         render();
       });
