@@ -1,4 +1,4 @@
-# comicsTools
+﻿# comicsTools
 
 comicsTools is two programs for cartoonists who print a penciled page, ink it by hand, and scan it back: [comic-cropper](comic-cropper/README.md) frames the panels in the browser, and [pencil_cleaner](pencil_cleaner/README.md) lightens the pencil scan for that print or strips the leftover gray out of the inked scan.
 
@@ -40,7 +40,7 @@ The library lists every clip, with a thumbnail, tags, notes, and lettering. Filt
 
 Review passes every clip one at a time: the crop as it will print fills the left, the page it was cut from shows beside it with the crop marked in red, and the counter says how far along you are. Left and Right arrow keys step, `E` hands the clip to the scan for crop editing, `I` flips it between pencil and ink, `D` deletes it after a confirm. Every change is a normal undo step, and nothing writes the scan.
 
-A layout number follows the page. Page 3, panel 2 is `p003-02`, and the number is assigned again when the layout changes. The clip’s own id does not change.
+A layout number follows the page. Page 3, panel 2 is `p003-02`, and the number is assigned again when the layout changes. The clipâ€™s own id does not change.
 
 The Pages strip shows every layout page as a thumbnail. Drag a thumbnail to move that page, or use Add, Duplicate, Delete, Move earlier, and Move later. Page settings sets the page name, size (US Letter, A4, or a custom width and height), orientation, margins, gutter, and its own rows and columns. Pages can differ from one another. Resizing a page or changing its grid reflows that page; the scans and clips are not changed. Page order and per-page settings are saved in `project.json`, and older projects open with their current layout as the defaults.
 
@@ -77,7 +77,7 @@ Toner is carbon, so dropping a color channel does not remove a laser ghost. The 
 
 | Program | What you use it for |
 | --- | --- |
-| [`comic-cropper/`](comic-cropper/README.md) | Draw panel rectangles on a scan or PDF. Export them at 1×–4× (default 3×) with bleed, as PNG or JPEG, plus a contact sheet. Save the crops in a `.comiccrop` file. |
+| [`comic-cropper/`](comic-cropper/README.md) | Draw panel rectangles on a scan or PDF. Export them at 1Ã—â€“4Ã— (default 3Ã—) with bleed, as PNG or JPEG, plus a contact sheet. Save the crops in a `.comiccrop` file. |
 | [`pencil_cleaner/`](pencil_cleaner/README.md) | Prep a faint printable ghost, clean an inked scan, score a printer-test sheet, deskew, cut panels on gutters, or clean a page that was printed with four corner marks. |
 
 Shorter task notes, shortcuts, and flags are in those two READMEs.
@@ -119,7 +119,7 @@ python -m pencil_cleaner panels page.png -o panels/
 
 `opacity` is `light` (0.25), `medium` (0.40), `dark` (0.55), or a float from 0 to 1.
 
-`clean` defaults to `--method vector`. Vector tracing needs the `potrace` binary (`apt install potrace` or `brew install potrace`) and `cairosvg` (`pip install -e ".[svg]"`). Without them, `vector` writes the morphological result and still prints `Wrote …`. `--svg ink.svg` saves the trace, and only on a single image with `--method vector`. PDF input needs PyMuPDF (`pip install -e ".[pdf]"`).
+`clean` defaults to `--method vector`. Vector tracing needs the `potrace` binary (`apt install potrace` or `brew install potrace`) and `cairosvg` (`pip install -e ".[svg]"`). Without them, `vector` writes the morphological result and still prints `Wrote â€¦`. `--svg ink.svg` saves the trace, and only on a single image with `--method vector`. PDF input needs PyMuPDF (`pip install -e ".[pdf]"`).
 
 The web app, the terminal UI, corner-mark PDFs, and `gpu-info` need more packages. `pip install -e ".[all]"` installs PyMuPDF, cairosvg, pypdfium2, Gradio, Textual, and Rich. It does not install PyTorch, and it does not install `potrace`.
 
@@ -169,7 +169,7 @@ options:
   -h, --help            show this help message and exit
 ```
 
-The three runs below used drawings made for the check, not a scanned comic. `pencils.png` and `inked.png` are 400×300. `page.png` is 600×400.
+The three runs below used drawings made for the check, not a scanned comic. `pencils.png` and `inked.png` are 400Ã—300. `page.png` is 600Ã—400.
 
 ```
 $ python -m pencil_cleaner prep pencils.png -o ghost.png --opacity light
@@ -195,16 +195,16 @@ On a machine with the `tui` extra installed and no CUDA device, `python -m penci
 
 ```
          pencil_cleaner GPU          
-┏━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓
-┃ Property          ┃ Value         ┃
-┡━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━┩
-│ Available         │ False         │
-│ Device Name       │ CPU (No CUDA) │
-│ Vram Total Gb     │ 0.0           │
-│ Vram Allocated Gb │ 0.0           │
-│ Vram Reserved Gb  │ 0.0           │
-│ Cuda Version      │ N/A           │
-└───────────────────┴───────────────┘
+â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”³â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”“
+â”ƒ Property          â”ƒ Value         â”ƒ
+â”¡â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â•‡â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”©
+â”‚ Available         â”‚ False         â”‚
+â”‚ Device Name       â”‚ CPU (No CUDA) â”‚
+â”‚ Vram Total Gb     â”‚ 0.0           â”‚
+â”‚ Vram Allocated Gb â”‚ 0.0           â”‚
+â”‚ Vram Reserved Gb  â”‚ 0.0           â”‚
+â”‚ Cuda Version      â”‚ N/A           â”‚
+â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”´â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
 ```
 
 ## Tests
@@ -222,3 +222,4 @@ The Python suite does not run potrace, CUDA, or the browser page itself. The BLU
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
